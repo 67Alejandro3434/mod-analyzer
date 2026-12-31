@@ -7,7 +7,7 @@ param([int]$Hours = 24, [switch]$NoMeow, [switch]$NoAdmin)
     $ProgressPreference = 'SilentlyContinue'
     $url = 'https://raw.githubusercontent.com/67Alejandro3434/mod-analyzer/main/ModAnalyzer.zip'  # liegt dort in Teilen: .001, .002 ...
     $parts = 3
-    $sha256 = '7BF0E215DEA9785827DB9388577C92DAD0D0C29B3E2EE72ADD6D138299FFB2BF'
+    $sha256 = 'EC0A2FC9A052DFFBB12CBF15D0B51CD3D56997287A99ECAA33829DFC979972A9'
     if (-not [Environment]::Is64BitOperatingSystem) { Write-Host 'Der Mod Analyzer braucht Windows mit 64 Bit.' -ForegroundColor Red; return }
     # Reste frueherer Starts entfernen. Ein noch benutzter Ordner laesst sich nicht umbenennen und bleibt.
     Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'modanalyzer-*' | Where-Object { $_.Name -match '^modanalyzer-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-alt)?$' } | ForEach-Object {
