@@ -1,5 +1,5 @@
 # Vorlage fuer dist\online\start.ps1. build_portable.ps1 -Url ... setzt Adresse und Pruefsumme ein.
-# Laedt den Mod Analyzer in einen eigenen Temp-Ordner, startet ihn und raeumt danach auf.
+# Laedt den Mod Analyzer in einen eigenen Temp-Ordner, startet ihn. Beim Schliessen loescht er sich wieder.
 # Nur ASCII, damit Windows PowerShell die Datei ohne BOM richtig liest.
 param([int]$Hours = 24, [switch]$NoMeow, [switch]$NoAdmin)
 & {
@@ -7,8 +7,16 @@ param([int]$Hours = 24, [switch]$NoMeow, [switch]$NoAdmin)
     $ProgressPreference = 'SilentlyContinue'
     $url = 'https://raw.githubusercontent.com/67Alejandro3434/mod-analyzer/main/ModAnalyzer.zip'  # liegt dort in Teilen: .001, .002 ...
     $parts = 3
-    $sha256 = '1F5AC717BCE1FAD0D8EA55D87C3A3645B2CF14300DFCDF6FCA750BF45936DB2E'
+    $sha256 = '7BF0E215DEA9785827DB9388577C92DAD0D0C29B3E2EE72ADD6D138299FFB2BF'
     if (-not [Environment]::Is64BitOperatingSystem) { Write-Host 'Der Mod Analyzer braucht Windows mit 64 Bit.' -ForegroundColor Red; return }
+    # Reste frueherer Starts entfernen. Ein noch benutzter Ordner laesst sich nicht umbenennen und bleibt.
+    Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'modanalyzer-*' | Where-Object { $_.Name -match '^modanalyzer-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-alt)?$' } | ForEach-Object {
+        try {
+            $old = $_.FullName
+            if ($old -notlike '*-alt') { Rename-Item -LiteralPath $old -NewName "$($_.Name)-alt" -ErrorAction Stop; $old += '-alt' }
+            Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction Stop
+        } catch { }
+    }
     $dir = Join-Path ([IO.Path]::GetTempPath()) "modanalyzer-$([guid]::NewGuid())"
     New-Item -ItemType Directory $dir | Out-Null
     $started = $false
@@ -35,7 +43,7 @@ param([int]$Hours = 24, [switch]$NoMeow, [switch]$NoAdmin)
         $call = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $dir 'ModAnalyzer\analyze.ps1'), '-Temporary', '-Hours', $Hours)
         if ($NoMeow) { $call += '-NoMeow' }
         if (-not $NoAdmin) { $call += '-Admin' }
-        $started = $true  # ab hier raeumt analyze.ps1 auf
+        $started = $true  # ab hier raeumt das Fenster selbst auf
         & powershell @call
     } catch {
         Write-Host "Start fehlgeschlagen: $($_.Exception.Message)" -ForegroundColor Red
